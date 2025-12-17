@@ -1,0 +1,77 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity tb_Double_SubByte is
+end entity;
+
+architecture sim of tb_Double_SubByte is
+
+    -- Signals connected to the DUT
+    signal clk          : std_logic := '0';
+    signal Sbox_InvSbox : std_logic;
+    signal byte_in_a    : std_logic_vector(7 downto 0);
+    signal byte_in_b    : std_logic_vector(7 downto 0);
+    signal byte_out_a   : std_logic_vector(7 downto 0);
+    signal byte_out_b   : std_logic_vector(7 downto 0);
+
+    constant CLK_PERIOD : time := 10 ns;
+
+begin
+
+    --------------------------------------------------------------------
+    -- Clock generation
+    --------------------------------------------------------------------
+    clk <= not clk after CLK_PERIOD / 2;
+
+    --------------------------------------------------------------------
+    -- DUT instantiation
+    --------------------------------------------------------------------
+    DUT : entity work.Double_SubByte
+        port map (
+            clk          => clk,
+            Sbox_InvSbox => Sbox_InvSbox,
+            byte_in_a    => byte_in_a,
+            byte_in_b    => byte_in_b,
+            byte_out_a   => byte_out_a,
+            byte_out_b   => byte_out_b
+        );
+
+    --------------------------------------------------------------------
+    -- Stimulus process
+    --------------------------------------------------------------------
+    process
+    begin
+        ----------------------------------------------------------------
+        -- Test 1 : SBox
+        ----------------------------------------------------------------
+        Sbox_InvSbox <= '0';           -- SBox
+        byte_in_a    <= x"32";
+        byte_in_b    <= x"43";
+
+        wait for CLK_PERIOD * 2;
+
+        ----------------------------------------------------------------
+        -- Test 2 : another SBox test
+        ----------------------------------------------------------------
+        byte_in_a <= x"00";
+        byte_in_b <= x"FF";
+
+        wait for CLK_PERIOD * 2;
+
+        ----------------------------------------------------------------
+        -- Test 3 : InvSBox
+        ----------------------------------------------------------------
+        Sbox_InvSbox <= '1';           -- InvSBox
+        byte_in_a    <= x"63";
+        byte_in_b    <= x"09";
+
+        wait for CLK_PERIOD * 2;
+
+        ----------------------------------------------------------------
+        -- End simulation
+        ----------------------------------------------------------------
+        wait;
+    end process;
+
+end architecture sim;

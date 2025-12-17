@@ -1,0 +1,185 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity AES_Main_TB is
+end AES_Main_TB;
+
+architecture Behavioral of AES_Main_TB is
+
+    -- Component Declaration
+    component AES_Main is
+        port (
+            clk          : in  std_logic;
+            reset        : in  std_logic;
+            start        : in  std_logic;
+            plaintext    : in  std_logic_vector(127 downto 0);
+            key          : in  std_logic_vector(127 downto 0);
+            ciphertext   : out std_logic_vector(127 downto 0);
+            busy         : out std_logic;
+            done         : out std_logic
+        );
+    end component;
+
+    -- Test signals
+    signal clk          : std_logic := '0';
+    signal reset        : std_logic := '0';
+    signal start        : std_logic := '0';
+    signal plaintext    : std_logic_vector(127 downto 0);
+    signal key          : std_logic_vector(127 downto 0);
+    signal ciphertext   : std_logic_vector(127 downto 0);
+    signal busy         : std_logic;
+    signal done         : std_logic;
+    
+    -- Clock period
+    constant clk_period : time := 10 ns;
+    
+    -- Simulation control
+    signal sim_done : boolean := false;
+
+begin
+
+    -- Instantiate the Unit Under Test (UUT)
+    uut: AES_Main
+        port map (
+            clk        => clk,
+            reset      => reset,
+            start      => start,
+            plaintext  => plaintext,
+            key        => key,
+            ciphertext => ciphertext,
+            busy       => busy,
+            done       => done
+        );
+
+    -- Clock generation process
+    clk_process: process
+    begin
+        while not sim_done loop
+            clk <= '0';
+            wait for clk_period/2;
+            clk <= '1';
+            wait for clk_period/2;
+        end loop;
+        wait;
+    end process;
+
+    -- Stimulus process
+    stim_proc: process
+    begin
+        -- Initialize
+        reset <= '1';
+        start <= '0';
+        wait for clk_period * 2;
+        
+        reset <= '0';
+        wait for clk_period * 2;
+        
+        -- Test Case 1: NIST FIPS 197 Example
+        -- Plaintext: 00112233445566778899aabbccddeeff
+        -- Key: 000102030405060708090a0b0c0d0e0f
+        -- Expected Ciphertext: 69c4e0d86a7b0430d8cdb78070b4c55a
+        plaintext <= x"00112233445566778899aabbccddeeff";
+        key <= x"000102030405060708090a0b0c0d0e0f";
+        
+        wait for clk_period * 2;
+        
+        start <= '1';
+        wait for clk_period;
+        start <= '0';
+        
+        wait until done = '1';
+        wait for clk_period * 5;
+        
+        -- Test Case 2: All zeros
+        reset <= '1';
+        wait for clk_period * 2;
+        reset <= '0';
+        wait for clk_period * 2;
+        
+        plaintext <= x"00000000000000000000000000000000";
+        key <= x"00000000000000000000000000000000";
+        
+        wait for clk_period * 2;
+        
+        start <= '1';
+        wait for clk_period;
+        start <= '0';
+        
+        wait until done = '1';
+        wait for clk_period * 5;
+        
+        -- Test Case 3: All ones
+        reset <= '1';
+        wait for clk_period * 2;
+        reset <= '0';
+        wait for clk_period * 2;
+        
+        plaintext <= x"ffffffffffffffffffffffffffffffff";
+        key <= x"ffffffffffffffffffffffffffffffff";
+        
+        wait for clk_period * 2;
+        
+        start <= '1';
+        wait for clk_period;
+        start <= '0';
+        
+        wait until done = '1';
+        wait for clk_period * 5;
+        
+        -- Test Case 4: Pattern test
+        reset <= '1';
+        wait for clk_period * 2;
+        reset <= '0';
+        wait for clk_period * 2;
+        
+        plaintext <= x"0123456789abcdef0123456789abcdef";
+        key <= x"fedcba9876543210fedcba9876543210";
+        
+        wait for clk_period * 2;
+        
+        start <= '1';
+        wait for clk_period;
+        start <= '0';
+        
+        wait until done = '1';
+        wait for clk_period * 5;
+        
+        -- Test Case 5: NIST Test Vector 2
+        -- Plaintext: 6bc1bee22e409f96e93d7e117393172a
+        -- Key: 2b7e151628aed2a6abf7158809cf4f3c
+        -- Expected Ciphertext: 3ad77bb40d7a3660a89ecaf32466ef97
+        reset <= '1';
+        wait for clk_period * 2;
+        reset <= '0';
+        wait for clk_period * 2;
+        
+        plaintext <= x"6bc1bee22e409f96e93d7e117393172a";
+        key <= x"2b7e151628aed2a6abf7158809cf4f3c";
+        
+        wait for clk_period * 2;
+        
+        start <= '1';
+        wait for clk_period;
+        start <= '0';
+        
+        wait until done = '1';
+        wait for clk_period * 10;
+        
+        -- End simulation
+        sim_done <= true;
+        wait;
+        
+    end process;
+    
+    -- Timeout watchdog
+    timeout_proc: process
+    begin
+        wait for 100 us;
+        if not sim_done then
+            assert false severity failure;
+        end if;
+        wait;
+    end process;
+
+end Behavioral;

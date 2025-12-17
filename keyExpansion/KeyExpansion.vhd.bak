@@ -1,0 +1,13 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+entity KeyExpansion is
+    Port (
+        clk        : in  std_logic;
+        reset      : in  std_logic;
+        key_exp_en : in  std_logic;
+        key_in     : in  std_logic_vector(127 downto 0);
+        round_key  : out std_logic_vector(127 downto 0)
+    );
+end KeyExpansion;
